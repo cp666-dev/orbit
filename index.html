@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orbit · Groove machine</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="icon.png" />
+  </head>
+  <body>
+    <canvas id="sky"></canvas>
+    <header>
+      <strong
+        ><svg viewBox="0 0 48 40" width="46">
+          <circle cx="24" cy="20" r="14" fill="currentColor" />
+          <ellipse
+            cx="24"
+            cy="20"
+            rx="24"
+            ry="6"
+            transform="rotate(-30 24 20)"
+            stroke="#10101b"
+            stroke-width="5"
+            fill="none"
+          />
+          <ellipse
+            cx="24"
+            cy="20"
+            rx="24"
+            ry="6"
+            transform="rotate(-30 24 20)"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+          /></svg
+        >ORBIT</strong
+      >
+      <nav>
+        <button id="prev" title="Previous preset" data-i="left"></button
+        ><select id="preset" aria-label="Preset"></select
+        ><button id="next" title="Next preset" data-i="right"></button>
+      </nav>
+      <div class="row">
+        <button id="trade" title="Trade grooves" data-i="trade"></button
+        ><button id="help" title="How to play" data-i="help"></button
+        ><button id="spark" data-i="star">UAD Spark</button
+        ><button id="exportBtn" data-i="down">Export</button>
+      </div>
+    </header>
+    <aside id="finish" aria-label="Spark Finish">
+      <div class="identity">
+        <i data-i="star"></i>
+        <div>
+          <h2>Spark Finish</h2>
+          <span id="promise">Get Pultec EQ + LA-2A in LUNA</span>
+        </div>
+      </div>
+      <div class="compare">
+        <div role="group" aria-label="Compare your loop">
+          <button id="dry" aria-pressed="true">A &nbsp; Original</button>
+          <button id="wet" aria-pressed="false">B &nbsp; Warmth</button>
+        </div>
+        <small>Orbit preview · EQ + compression</small>
+      </div>
+      <div class="offer">
+        <button id="subscribe">Subscribe to UAD Spark ↗</button
+        ><small id="plan">Monthly plan · Affiliate link</small>
+      </div>
+    </aside>
+    <main>
+      <section>
+        <h3>
+          Voices
+          <button id="clear" title="Clear pattern" data-i="trash"></button>
+        </h3>
+        <div id="voices"></div>
+      </section>
+      <article>
+        <div id="disc">
+          <canvas id="wheel" aria-label="Paint beats across four rings"></canvas
+          ><canvas
+            id="planet"
+            width="512"
+            height="512"
+            aria-label="Play or stop"
+            role="button"
+            tabindex="0"
+          ></canvas>
+        </div>
+        <div class="tools row">
+          <button id="undo" title="Undo" data-i="undo"></button
+          ><button id="remix" data-i="dice">Remix</button
+          ><button id="redo" title="Redo" data-i="redo"></button>
+        </div>
+      </article>
+      <section id="fx">
+        <h3>
+          Space FX<button
+            id="reset"
+            data-i="reset"
+            title="Reset effects"
+          ></button>
+        </h3>
+        <div
+          id="pad"
+          tabindex="0"
+          role="group"
+          aria-label="Use arrows to change filter and echo"
+        >
+          <canvas id="mesh"></canvas><span>Echo ↑</span><span>Filter →</span
+          ><b></b>
+        </div>
+        <div id="params"></div>
+      </section>
+    </main>
+    <footer>
+      <div class="row">
+        <button id="minus" title="Slower">−</button
+        ><label
+          ><input
+            id="tempo"
+            type="number"
+            min="60"
+            max="180"
+            aria-label="Tempo"
+          />
+          BPM</label
+        ><button id="plus" title="Faster">+</button
+        ><select id="key" aria-label="Minor key"></select>
+      </div>
+      <div class="row">
+        <button id="restart" title="Return to start" data-i="back"></button
+        ><button id="play" title="Play or stop (Space)" data-i="play"></button>
+        <div id="bars"></div>
+      </div>
+      <div class="row">
+        <button id="mute" title="Mute master" data-i="vol"></button
+        ><input
+          id="volume"
+          aria-label="Master volume"
+          type="range"
+          value="78"
+        /><canvas id="meter" width="130" height="36"></canvas>
+      </div>
+    </footer>
+    <dialog id="modal">
+      <button id="closeBtn" title="Close">×</button>
+      <div id="info"></div>
+    </dialog>
+    <output hidden></output>
+    <script src="vendor/luna.global.js"></script>
+    <script src="host.js"></script>
+    <script src="sound.js"></script>
+    <script src="visual.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

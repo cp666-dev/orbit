@@ -1,4 +1,4 @@
 node_modules/
-vendor/
+vendor/*.map
 .DS_Store
 *.profraw

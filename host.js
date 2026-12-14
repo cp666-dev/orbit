@@ -75,9 +75,9 @@ function offerLink(link = SPARK.PARTNER_LINK, subId = SPARK.ADD_ON_ID) {
 
 /** Open the offer in the user's own browser: LUNA's openUrl on the desktop, a new tab on the web. */
 async function openOffer(luna, url) {
-  const available = await Promise.resolve(luna?.gui?.available?.()).catch(
-    () => false,
-  );
+  const available =
+    luna?.engine === "luna" &&
+    (await Promise.resolve(luna.gui?.available?.()).catch(() => false));
   if (available) {
     await luna.gui.openUrl(url);
     return "luna";
@@ -85,18 +85,64 @@ async function openOffer(luna, url) {
   globalThis.open?.(url, "_blank", "noopener");
   return "tab";
 }
+// Universe publishes the raw app without the engine metadata added by eject-wasm.
+function engineChoice(loc, { hasEngineMeta = false } = {}) {
+  const params = new URLSearchParams(loc.search);
+  if (params.has("port") || params.has("engine") || hasEngineMeta) return null;
+  const host = loc.hostname?.toLowerCase();
+  if (
+    loc.protocol !== "https:" ||
+    !host ||
+    ["localhost", "127.0.0.1", "[::1]"].includes(host) ||
+    host.endsWith(".local")
+  )
+    return null;
+  return { engine: "wasm" };
+}
+
+const WASM_ROOT = "/apps/luna/wasm/";
+const WASM_FALLBACK = "1_0_0_16";
+async function latestEngineUrl(fetchJson) {
+  try {
+    const data = await fetchJson(WASM_ROOT + "latest.json");
+    const version = data?.latest?.["1"];
+    if (typeof version === "string" && /^1_[0-9]+_[0-9]+_[0-9]+$/.test(version))
+      return WASM_ROOT + version + "/";
+  } catch {
+    // A missing or slow catalog must never route a web visitor to desktop LUNA.
+  }
+  return WASM_ROOT + WASM_FALLBACK + "/";
+}
+
+async function connect() {
+  const choice = engineChoice(location, {
+    hasEngineMeta: !!document.querySelector('meta[name="luna-engine"]'),
+  });
+  if (choice) {
+    const engineUrl = await latestEngineUrl(async (url) => {
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw Error("Engine catalog HTTP " + response.status);
+      return response.json();
+    });
+    return Luna.connect({ ...choice, engineUrl });
+  }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await Luna.connect();
+    } catch (err) {
+      if (!(err instanceof Luna.NotRunning) || attempt === 5) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+}
 let luna, licensed, hostError;
 async function connectHost() {
   try {
-    for (let attempt = 0; attempt < 6; attempt++) {
-      try {
-        luna = await Luna.connect();
-        break;
-      } catch (err) {
-        if (!(err instanceof Luna.NotRunning) || attempt === 5) throw err;
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-      }
-    }
+    luna = await connect();
+    if (luna.engine !== "luna") return;
     await luna.plugins.load();
     licensed = sparkCheck(luna.plugins, { engine: luna.engine });
     updateOffer();
@@ -128,7 +174,7 @@ async function printLoop(file, useChain = false) {
     stopTick,
     sourceStopNs: source.length.value,
   });
-  if (useChain) {
+  if (useChain && hasChain()) {
     try {
       await insertFinish(track);
     } catch (error) {
